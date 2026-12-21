@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-cobalt: #3676B5;
+  --color-cobalt-dark: #245A91;
+  --color-amber: #E8A33D;
+  --color-line: var(--line);
+  --color-slate: var(--slate);
+
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "Inter", sans-serif;
+}
+
+:root {
+  --paper: #F3F7FC;
+  --ink: #152B42;
+  --line: #D5E0EB;
+  --slate: #61758A;
+  --surface: #FFFFFF;
+}
+
+.dark {
+  --paper: #0B0B0B;
+  --ink: #E8EEF7;
+  --line: #292D33;
+  --slate: #A1AAB6;
+  --surface: #191B1F;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans antialiased m-0 p-0;
+    background-color: var(--paper);
+    color: var(--ink);
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+}
+
+.dark .bg-white {
+  background-color: var(--surface);
+}
+
+.dark .text-gray-500,
+.dark .text-neutral-600 {
+  color: var(--slate);
+}
+
+/* /#183329 */
+.dark .bg-green-50 {
+  background-color: #3a8167;  
+}
+
+.dark .border-green-200 {
+  border-color: #276749;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
