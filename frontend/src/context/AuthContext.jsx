@@ -9,25 +9,25 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     api
-      .get("/user/me")
+      .get("api/user/me")
       .then((res) => setUser(res.data.user))
       .catch(() => setUser(null)) 
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (email, password) => {
-    const res = await api.post("/user/login", { email, password });
+    const res = await api.post("api/user/login", { email, password });
     setUser(res.data.user);
   };
 
   const signup = async (name, email, password) => {
-    const res = await api.post("/user/signup", { name, email, password });
+    const res = await api.post("api/user/signup", { name, email, password });
     return res.data;
   };
 
   const logout = async () => {
     try {
-      await api.post("/user/logout");
+      await api.post("api/user/logout");
     } finally {
       setUser(null);
     }
