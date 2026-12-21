@@ -36,7 +36,6 @@ app.use(checkForAuthentication);
 
 app.use("/api/user", userRoute);
 app.use("/api/url", restrictTo("NORMAL", "ADMIN"), urlRoute);
-
 app.get("/:shortId", redirectUrl);
 
 // Error handler must be last
