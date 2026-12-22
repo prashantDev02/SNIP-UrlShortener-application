@@ -6,7 +6,7 @@ const AppError = require("../utils/AppError");
 async function checkForAuthentication(req, res, next) {
   req.user = null;
   const token = req.cookies?.token;
-  if (!token) return next();
+  if (!token || !process.env.JWT_SECRET) return next();
 
   let decoded;
   try {
@@ -16,7 +16,9 @@ async function checkForAuthentication(req, res, next) {
   }
 
   try {
-    const user = await User.findById(decoded.id);
+    const user = await User.findById(decoded.id).select(
+      "name email role isVerified passwordChangedAt"
+    );
     if (user && user.isVerified && !user.changedPasswordAfter(decoded.iat)) {
       req.user = user;
     }

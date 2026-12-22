@@ -6,7 +6,6 @@ const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || "smtp.gmail.com",
   port,
   secure: port === 465,
-
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
@@ -21,6 +20,7 @@ const escapeHtml = (str = "") =>
     '"': "&quot;",
     "'": "&#39;",
   }[c]));
+
 const buildHtml = ({ title, text, buttonText, url }) => `
   <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e5e5e5;border-radius:8px">
     <h2>${escapeHtml(title)}</h2>
@@ -30,7 +30,7 @@ const buildHtml = ({ title, text, buttonText, url }) => `
     </p>
 
     <a href="${escapeHtml(url)}"
-      style="display:inline-block;margin:16px 0;padding:12px 20px;background:#4f46e5;color:#fff;text-decoration:none;border-radius:6px">
+      style="display:inline-block;margin:16px 0;padding:12px 20px;background:#3676B5;color:#fff;text-decoration:none;border-radius:6px">
       ${escapeHtml(buttonText)}
     </a>
 
@@ -42,6 +42,10 @@ const buildHtml = ({ title, text, buttonText, url }) => `
 `;
 
 async function sendEmail({ to, subject, title, text, buttonText, url }) {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    throw new Error("SMTP credentials are not configured");
+  }
+
   return transporter.sendMail({
     from: process.env.EMAIL_FROM || process.env.SMTP_USER,
     to,

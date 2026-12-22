@@ -1,20 +1,26 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-// make schema for url
 const urlSchema = new mongoose.Schema(
   {
     shortId: {
       type: String,
       required: true,
       unique: true,
+      trim: true,
     },
     redirectURL: {
       type: String,
       required: true,
+      trim: true,
     },
     totalClicked: {
       type: Number,
       required: true,
+      default: 0,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
     visitHistory: [
       {
@@ -26,20 +32,16 @@ const urlSchema = new mongoose.Schema(
     ],
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "users",
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
+      ref: "User",
+      required: true,
+      index: true,
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
-urlSchema.index(
-  { expiresAt: 1 },
-  { expireAfterSeconds: 3600 }
-);
+urlSchema.index({ createdAt: -1 });
+urlSchema.index({ totalClicked: -1 });
 
 const URL = mongoose.model("URL", urlSchema);
 
