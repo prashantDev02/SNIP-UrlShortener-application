@@ -10,7 +10,6 @@ const isProd = process.env.NODE_ENV === "production";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-
 // Cookie options
 const cookieOptions = {
   httpOnly: true,
@@ -19,11 +18,9 @@ const cookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
-
 // Hash token
 const hashToken = (raw) =>
   crypto.createHash("sha256").update(raw).digest("hex");
-
 
 // Public user data
 const publicUser = (u) => ({
@@ -32,7 +29,6 @@ const publicUser = (u) => ({
   email: u.email,
   role: u.role,
 });
-
 
 // Send verification email
 const sendVerificationEmail = (user, rawToken) =>
@@ -44,7 +40,6 @@ const sendVerificationEmail = (user, rawToken) =>
     buttonText: "Verify email",
     url: `${process.env.SERVER_URL}/api/user/verify-email/${rawToken}`,
   });
-
 
 // ================= SIGNUP =================
 
@@ -99,7 +94,6 @@ const signup = catchAsync(async (req, res) => {
   });
 });
 
-
 // ================= VERIFY EMAIL =================
 
 const verifyEmail = catchAsync(async (req, res) => {
@@ -109,9 +103,7 @@ const verifyEmail = catchAsync(async (req, res) => {
   });
 
   if (!user) {
-    return res.redirect(
-      `${process.env.CLIENT_URL}/login?verified=failed`
-    );
+    return res.redirect(`${process.env.CLIENT_URL}/login?verified=failed`);
   }
 
   user.isVerified = true;
@@ -123,73 +115,57 @@ const verifyEmail = catchAsync(async (req, res) => {
   res.redirect(`${process.env.CLIENT_URL}/login?verified=true`);
 });
 
-
 // ================= RESEND VERIFICATION =================
 
 const resendVerification = catchAsync(async (req, res) => {
-  const email = String(req.body.email || "").trim().toLowerCase();
+  const email = String(req.body.email || "")
+    .trim()
+    .toLowerCase();
+
+  if (!email || !EMAIL_RE.test(email)) {
+    throw new AppError("Please enter a valid email", 400);
+  }
 
   const user = await User.findOne({ email });
 
-  if (user && !user.isVerified) {
-    const rawToken = user.createToken("verify");
+  if (!user) {
+    return res.json({
+      status: "success",
+      message: "If that account exists, a verification email has been sent.",
+    });
+  }
 
-    await user.save({ validateBeforeSave: false });
+  if (user.isVerified) {
+    throw new AppError("This email is already verified. Please login.", 400);
+  }
 
-    try {
-      await sendVerificationEmail(user, rawToken);
-    } catch (err) {
-      console.error("Resend email failed:", err.message);
-    }
+  const rawToken = user.createToken("verify");
+
+  await user.save({ validateBeforeSave: false });
+
+  try {
+    await sendVerificationEmail(user, rawToken);
+  } catch (err) {
+    console.error("Resend email failed:", err.message);
+
+    throw new AppError(
+      "Verification email could not be sent. Please try again later.",
+      502,
+    );
   }
 
   res.json({
     status: "success",
-    message: "If that account exists, a verification email has been sent.",
+    message: "Verification email sent successfully. Please check your inbox.",
   });
 });
-
-
-// ================= LOGIN =================
-
-const login = catchAsync(async (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    throw new AppError("Email and password are required", 400);
-  }
-
-  const user = await User.findOne({
-    email: String(email).trim().toLowerCase(),
-  }).select("+password");
-
-  if (!user || !(await user.comparePassword(password))) {
-    throw new AppError("Invalid email or password", 401);
-  }
-
-  if (!user.isVerified) {
-    throw new AppError("Please verify your email before logging in", 403);
-  }
-
-  const token = jwt.sign(
-    { id: user._id },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-
-  res.cookie("token", token, cookieOptions);
-
-  res.json({
-    status: "success",
-    user: publicUser(user),
-  });
-});
-
 
 // ================= FORGOT PASSWORD =================
 
 const forgotPassword = catchAsync(async (req, res) => {
-  const email = String(req.body.email || "").trim().toLowerCase();
+  const email = String(req.body.email || "")
+    .trim()
+    .toLowerCase();
 
   const user = await User.findOne({ email });
 
@@ -217,7 +193,6 @@ const forgotPassword = catchAsync(async (req, res) => {
     message: "If that account exists, a reset email has been sent.",
   });
 });
-
 
 // ================= RESET PASSWORD =================
 
@@ -254,12 +229,11 @@ const resetPassword = catchAsync(async (req, res) => {
   });
 });
 
-
 // ================= ADMIN: LIST USERS =================
 
 const listUsers = catchAsync(async (req, res) => {
   const users = await User.find().select(
-    "name email role isVerified createdAt"
+    "name email role isVerified createdAt",
   );
 
   res.json({
@@ -268,7 +242,6 @@ const listUsers = catchAsync(async (req, res) => {
     users,
   });
 });
-
 
 // ================= EXPORTS =================
 
