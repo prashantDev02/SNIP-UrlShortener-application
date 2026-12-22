@@ -159,6 +159,40 @@ const resendVerification = catchAsync(async (req, res) => {
     message: "Verification email sent successfully. Please check your inbox.",
   });
 });
+// ================= LOGIN =================
+
+const login = catchAsync(async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    throw new AppError("Email and password are required", 400);
+  }
+
+  const user = await User.findOne({
+    email: String(email).trim().toLowerCase(),
+  }).select("+password");
+
+  if (!user || !(await user.comparePassword(password))) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  if (!user.isVerified) {
+    throw new AppError("Please verify your email before logging in", 403);
+  }
+
+  const token = jwt.sign(
+    { id: user._id },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
+
+  res.cookie("token", token, cookieOptions);
+
+  res.json({
+    status: "success",
+    user: publicUser(user),
+  });
+}); 
 
 // ================= FORGOT PASSWORD =================
 
