@@ -29,7 +29,7 @@ export default function ResetPassword() {
       });
 
       setSuccess(res.data.message);
-      setTimeout(() => navigate("/api/user/login"), 1500);
+      setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
     } finally {

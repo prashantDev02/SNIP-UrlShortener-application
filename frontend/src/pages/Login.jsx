@@ -43,8 +43,8 @@ export default function Login() {
       });
       setInfo(res.data.message);
       setError("");
-    } catch {
-      setError("Could not resend the email");
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not resend the email");
     }
   };
 

@@ -1,5 +1,6 @@
 import SEO from "../components/SEO";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../lib/api";
 
 export default function Home() {
@@ -7,6 +8,7 @@ export default function Home() {
   const [shortUrl, setShortUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [needsAuth, setNeedsAuth] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -14,6 +16,7 @@ export default function Home() {
 
     setLoading(true);
     setError("");
+    setNeedsAuth(false);
     setShortUrl("");
     setCopied(false);
 
@@ -22,11 +25,16 @@ export default function Home() {
       setShortUrl(res.data.shortUrl);
       setLongUrl("");
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Something went wrong. Please try again."
-      );
+      if (err.response?.status === 401) {
+        setNeedsAuth(true);
+        setError("Please log in to create short links.");
+      } else {
+        setError(
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Something went wrong. Please try again."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -82,8 +90,13 @@ export default function Home() {
       </form>
 
       {error && (
-        <p className="mx-auto mt-4 max-w-2xl text-sm text-red-600">
-          {error}
+        <p className="mx-auto mt-4 max-w-2xl text-sm text-red-600 dark:text-red-400">
+          {error}{" "}
+          {needsAuth && (
+            <Link to="/login" className="font-medium text-cobalt underline">
+              Log in →
+            </Link>
+          )}
         </p>
       )}
 

@@ -1,12 +1,17 @@
-import logo from '../assets/logo.png'
+import { Link } from "react-router-dom";
+import logo from "../assets/logo.png";
+import { useAuth } from "../context/AuthContext";
+
 export default function Footer() {
+  const { user } = useAuth();
+
   return (
     <footer className="border-t border-line bg-paper text-ink">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <a href="/" className="flex w-fit items-center gap-2">
+            <Link to="/" className="flex w-fit items-center gap-2">
               <div className="flex items-center">
                 <img
                   src={logo}
@@ -18,7 +23,7 @@ export default function Footer() {
                   SNIP
                 </span>
               </div>
-            </a>
+            </Link>
 
             <p className="mt-4 max-w-xs text-sm leading-6 text-slate">
               Short links. Simple sharing. Create, manage and track your URLs
@@ -40,52 +45,54 @@ export default function Footer() {
 
             <ul className="space-y-3 text-sm text-slate">
               <li>
-                <a href="/" className="transition hover:text-cobalt">
+                <Link to="/" className="transition hover:text-cobalt">
                   URL Shortener
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/dashboard" className="transition hover:text-cobalt">
+                <Link to="/dashboard" className="transition hover:text-cobalt">
                   Dashboard
-                </a>
+                </Link>
               </li>
+              {user?.role === "ADMIN" && (
+                <li>
+                  <Link to="/admin" className="transition hover:text-cobalt">
+                    Admin Dashboard
+                  </Link>
+                </li>
+              )}
               <li>
-                <a href="/signup" className="transition hover:text-cobalt">
+                <Link to="/signup" className="transition hover:text-cobalt">
                   Create Account
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/login" className="transition hover:text-cobalt">
+                <Link to="/login" className="transition hover:text-cobalt">
                   Login
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Resources */}
+          {/* Account */}
           <div>
-            <h3 className="mb-4 text-sm font-semibold">Resources</h3>
+            <h3 className="mb-4 text-sm font-semibold">Account</h3>
 
             <ul className="space-y-3 text-sm text-slate">
               <li>
-                <a href="/faq" className="transition hover:text-cobalt">
-                  FAQ
-                </a>
+                <Link to="/login" className="transition hover:text-cobalt">
+                  Sign in
+                </Link>
               </li>
               <li>
-                <a href="/help" className="transition hover:text-cobalt">
-                  Help Center
-                </a>
+                <Link to="/signup" className="transition hover:text-cobalt">
+                  Get started
+                </Link>
               </li>
               <li>
-                <a href="/privacy" className="transition hover:text-cobalt">
-                  Privacy Policy
-                </a>
-              </li>
-              <li>
-                <a href="/terms" className="transition hover:text-cobalt">
-                  Terms of Service
-                </a>
+                <Link to="/forgot-password" className="transition hover:text-cobalt">
+                  Forgot Password
+                </Link>
               </li>
             </ul>
           </div>
@@ -107,7 +114,7 @@ export default function Footer() {
               <li>
                 <span className="mb-1 block text-xs text-slate">Phone</span>
                 <a
-                  href="tel:+9198765XXXXX"
+                  href="tel:+916395300000"
                   className="transition hover:text-cobalt">
                   +91 63953 XXXXX
                 </a>

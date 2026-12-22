@@ -67,6 +67,12 @@ function Navbar() {
                 Dashboard
               </NavLink>
 
+              {user.role === "ADMIN" && (
+                <NavLink to="/admin" className={linkStyle}>
+                  Admin
+                </NavLink>
+              )}
+
               <span className="text-slate">Hi, {user.name}</span>
 
               <button onClick={handleLogout} className={logoutStyle}>
@@ -127,6 +133,15 @@ function Navbar() {
                   Dashboard
                 </NavLink>
 
+                {user.role === "ADMIN" && (
+                  <NavLink
+                    to="/admin"
+                    className={linkStyle}
+                    onClick={() => setMenuOpen(false)}>
+                    Admin
+                  </NavLink>
+                )}
+
                 <span className="text-slate">Hi, {user.name}</span>
 
                 <button
@@ -149,8 +164,8 @@ function Navbar() {
                 <Link
                   to="/signup"
                   onClick={() => setMenuOpen(false)}
-                  className="w-fit hover:bg-cobalt">
-                  <span className={buttonStyle}>Create account</span>
+                  className={`w-fit ${buttonStyle}`}>
+                  Create account
                 </Link>
               </>
             )}
