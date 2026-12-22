@@ -18,7 +18,7 @@ export default function Home() {
     setCopied(false);
 
     try {
-      const res = await api.post("/url", { url: longUrl });
+      const res = await api.post("/api/url", { url: longUrl });
       setShortUrl(res.data.shortUrl);
       setLongUrl("");
     } catch (err) {

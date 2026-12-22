@@ -28,7 +28,7 @@ export default function Dashboard() {
     setFetching(true);
 
     try {
-      const res = await api.get("/url", {
+      const res = await api.get("/api/url", {
         params: {
           page: pageNo,
           limit,
@@ -60,7 +60,7 @@ export default function Dashboard() {
     setLoading(true);
 
     try {
-      await api.post("/url", { url });
+      await api.post("/api/url", { url });
 
       setUrl("");
       setSearch("");
@@ -83,7 +83,7 @@ export default function Dashboard() {
     setDeleting(id);
 
     try {
-      await api.delete(`/url/${id}`);
+      await api.delete(`/api/url/${id}`);
 
       if (links.length === 1 && page > 1) {
         setPage(page - 1);
@@ -114,7 +114,7 @@ export default function Dashboard() {
 
     try {
       const shortId = link.shortUrl.split("/").pop();
-      const res = await api.get(`/url/analytics/${shortId}`);
+      const res = await api.get(`/api/url/analytics/${shortId}`);
       setAnalytics(res.data);
     } catch (err) {
       setError(err.response?.data?.message || "Could not load analytics");

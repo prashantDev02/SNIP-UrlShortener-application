@@ -24,12 +24,12 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const res = await api.post(`/user/reset-password/${token}`, {
+      const res = await api.post(`/api/user/reset-password/${token}`, {
         password,
       });
 
       setSuccess(res.data.message);
-      setTimeout(() => navigate("/login"), 1500);
+      setTimeout(() => navigate("/api/user/login"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
     } finally {

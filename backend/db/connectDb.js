@@ -5,9 +5,18 @@ const connectDb = async () => {
     throw new Error("MONGO_URI is not defined in environment variables");
   }
 
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (mongoose.connection.readyState === 2) {
+    await mongoose.connection.asPromise();
+    return;
+  }
+
   await mongoose.connect(process.env.MONGO_URI, {
     maxPoolSize: 10,
-    minPoolSize: 2,
+    minPoolSize: 0,
     serverSelectionTimeoutMS: 10000,
     socketTimeoutMS: 45000,
     waitQueueTimeoutMS: 10000,

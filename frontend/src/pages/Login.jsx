@@ -38,7 +38,7 @@ export default function Login() {
 
   const resend = async () => {
     try {
-      const res = await api.post("/user/resend-verification", {
+      const res = await api.post("/api/user/resend-verification", {
         email: form.email,
       });
       setInfo(res.data.message);
